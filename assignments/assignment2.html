@@ -118,6 +118,150 @@
 
                 I think this technology has a lot of potential, especially for interactions that specifically involve
                 the mouth, but its effectiveness depends on the type of experience it is used for.</p>
+                <h2>Paper 2 – An Olfactory Display for Virtual Reality Glasses</h2>
+
+<p>
+    <strong>Authors:</strong> Marcelo de Paiva Guimarães,
+    James Miranda Martins, Diego Roberto Colombo Dias,
+    Rita de Fátima Rodrigues Guimarães and Bruno Barberi Gnecco.
+    <br>
+    <strong>Publication:</strong> Multimedia Systems, 2022.
+    <br>
+    <strong>Sensory modalities:</strong> Vision, hearing and smell.
+    <br>
+    <strong>Original paper:</strong>
+    <a href="https://doi.org/10.1007/s00530-022-00908-8" target="_blank">
+        Read the paper
+    </a>
+</p>
+
+<h3>Motivation</h3>
+
+<p>
+    Most VR experiences focus on vision and hearing, while other
+    senses, such as smell, are rarely considered.
+    However, smell plays an important role in how we perceive
+    our surroundings and is strongly related to our emotions
+    and memories.
+</p>
+
+<p>
+    The authors wanted to develop a low-cost, wearable olfactory
+    device that could be easily integrated into VR headsets
+    and applications.
+</p>
+
+<h3>Proposed technology</h3>
+
+<p>
+    The authors developed a device composed of a Raspberry Pi,
+    an ultrasonic atomizer, a liquid fragrance reservoir
+    and a battery.
+</p>
+
+<p>
+    The ultrasonic atomizer uses vibrations to transform the
+    liquid fragrance into an aerosol that reaches the user's nose.
+    The device communicates with the VR application through Wi-Fi
+    using a REST API, allowing developers to control when
+    the fragrance is released.
+</p>
+
+<p>
+    The components cost approximately $50, the device weighs
+    239 grams, and the delay between sending a command and
+    releasing the aerosol is less than one second.
+</p>
+
+<figure class="article-media">
+    <img src="../images/o1.png"
+         alt="Olfactory device integrated into a VR headset">
+    <figcaption>
+        Olfactory display prototype.
+        Source: Guimarães et al., 2022, Figure 2.
+    </figcaption>
+</figure>
+
+<h3>VR experience</h3>
+
+<p>
+    The authors developed a virtual environment using Unity,
+    where the user navigates along a path surrounded by
+    plants and flowers.
+</p>
+
+<p>
+    When the user approaches the flowers, the device automatically
+    releases an aerosol for six seconds.
+    The idea is to associate what the user sees in the virtual
+    environment with what they would expect to smell in real life.
+</p>
+
+<figure class="article-media">
+    <img src="../images/o2.png"
+         alt="Virtual environment with flowers developed in Unity">
+    <figcaption>
+        Virtual environment developed for the experiment.
+        Source: Guimarães et al., 2022, Figure 4.
+    </figcaption>
+</figure>
+
+<h3>User study</h3>
+
+<p>
+    The authors conducted an experiment with 32 participants,
+    randomly divided into two groups:
+</p>
+
+<ul>
+    <li>
+        Group 1: 16 participants exposed to a lavender fragrance.
+    </li>
+    <li>
+        Group 2: 16 participants exposed to pure water
+        instead of fragrance (control group).
+    </li>
+</ul>
+
+<h3>Main contributions and findings</h3>
+
+<p>
+    The results showed that participants exposed to the fragrance
+    reported a better overall experience.
+</p>
+
+<ul>
+    <li>
+        Overall questionnaire score: 4.26/5 with fragrance
+        compared to 3.50/5 without fragrance.
+    </li>
+    <li>
+        Immersion score: 4.50/5 with fragrance
+        compared to 4.06/5 without fragrance.
+    </li>
+
+</ul>
+
+<p>
+    The main contribution of this paper is the development
+    of an affordable and wearable olfactory device, together
+    with a software solution that allows developers to easily
+    integrate smell into their VR applications.
+</p>
+
+<h3>Personal reflection</h3>
+
+<p>
+    What I find interesting about this paper is that such
+    a simple addition to a VR experience can influence how
+    users perceive their virtual surroundings.
+</p>
+
+<p>
+    However, the current prototype only supports one fragrance.
+    I think it would be interesting to explore how multiple
+    odors could be used in more complex environments.
+</p>
         </article>
     </main>
     <footer>IGD301 · Interaction, Graphics & Design · 2026–2027</footer>

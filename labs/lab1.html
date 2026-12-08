@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 
@@ -9,6 +10,7 @@
 </head>
 
 <body>
+
     <header>
         <nav>
             <a class="brand" href="../index.html">
@@ -23,43 +25,371 @@
 
     <main>
         <article>
+
             <a class="back" href="../index.html#labs">
                 ← Back to labs
             </a>
 
             <p class="eyebrow">LAB 02 / IGD301</p>
+
             <h1>My First Unity Game: Roll-a-Ball</h1>
 
             <h2>Overview</h2>
 
             <p>
-                For this lab, I installed Unity and followed the
-                official Roll-a-Ball tutorial to familiarize myself
-                with the Unity environment.
-                The objective of the game is to control a ball
-                using the keyboard and collect objects placed
-                around a platform.
+                For this lab, I followed the official Unity
+                Roll-a-Ball tutorial to learn how to use Unity
+                and create my first interactive 3D game.
+                The goal of the game is simple: move a ball
+                using the keyboard and collect objects.
             </p>
 
-            <h2>Implementation</h2>
 
-            <p>The main implementation steps were:</p>
-
-            <ul>
-                <li>Creating the 3D environment.</li>
-                <li>Using Rigidbody for the player's physics.</li>
-                <li>Controlling the ball using C# scripting.</li>
-                <li>Making the camera follow the player.</li>
-                <li>Creating and animating collectible objects.</li>
-                <li>Detecting collisions and collecting objects.</li>
-            </ul>
-
-            <h2>Results</h2>
+            <h2>1. Setting up Unity</h2>
 
             <p>
-                The result is a simple interactive 3D game where
-                the user can move around the platform and collect
-                rotating objects.
+                First, I installed Unity Hub and the Unity Editor.
+                I then created a new 3D project and started
+                exploring the Unity interface.
+            </p>
+
+            <p>
+                I learned how to use the Hierarchy to manage
+                my objects, the Inspector to change their
+                properties, and the Scene View to build
+                my environment.
+            </p>
+
+            <figure class="article-media">
+                <img src="../images/unity-interface.png"
+                     alt="Unity interface">
+                <figcaption>My Unity workspace.</figcaption>
+            </figure>
+
+
+            <h2>2. Creating the Scene</h2>
+
+            <p>
+                I started by adding a Plane to create the ground
+                and a Sphere to represent my player.
+                I placed the sphere slightly above the ground.
+            </p>
+
+            <p>
+                I also created materials to give different
+                colors to the objects in my scene.
+            </p>
+
+            <p>
+                Then, I added a Rigidbody component to my ball
+                so that it could be affected by gravity and forces.
+                The Sphere Collider allows the ball to collide
+                with other objects instead of passing through them.
+            </p>
+
+            <figure class="article-media">
+                <img src="../images/unity-scene.png"
+                     alt="Ground and player">
+                <figcaption>Creating my first 3D scene.</figcaption>
+            </figure>
+
+
+            <h2>3. Moving the Player</h2>
+
+            <p>
+                Now that I had my ball, I wanted to be able
+                to move it using the keyboard.
+                To do this, I added a Player Input component
+                and created a C# script called PlayerController.cs,
+                following the Unity tutorial.
+            </p>
+
+            <h3>Getting the Rigidbody</h3>
+
+            <pre><code>private Rigidbody rb;
+private float movementX;
+private float movementY;
+
+public float speed = 0;
+
+void Start()
+{
+    rb = GetComponent&lt;Rigidbody&gt;();
+}</code></pre>
+
+            <p>
+                First, I used GetComponent to access the Rigidbody
+                of my ball. I needed it to apply forces later.
+            </p>
+
+            <p>
+                I also used a public speed variable so that
+                I could change the speed directly from the
+                Inspector without modifying the code.
+            </p>
+
+            <h3>Getting the keyboard input</h3>
+
+            <pre><code>void OnMove(InputValue movementValue)
+{
+    Vector2 movementVector =
+        movementValue.Get&lt;Vector2&gt;();
+
+    movementX = movementVector.x;
+    movementY = movementVector.y;
+}</code></pre>
+
+            <p>
+                I used OnMove to get the input from the keyboard.
+                The input is a Vector2 containing two values:
+                one for horizontal movement and one for
+                forward and backward movement.
+            </p>
+
+            <h3>Applying a force</h3>
+
+            <pre><code>void FixedUpdate()
+{
+    Vector3 movement = new Vector3(
+        movementX, 0.0f, movementY
+    );
+
+    rb.AddForce(movement * speed);
+}</code></pre>
+
+            <p>
+                I then converted my Vector2 into a Vector3.
+                Since I wanted my ball to move on the ground,
+                I used the X and Z axes and kept Y equal to zero.
+            </p>
+
+            <p>
+                Instead of directly changing the position of
+                the ball, I used AddForce to make it roll
+                using Unity's physics system.
+            </p>
+
+            <p>
+                I used FixedUpdate because it is designed
+                for physics-related operations.
+            </p>
+
+            <figure class="article-media">
+                <img src="../images/unity-player.png"
+                     alt="Player Inspector">
+                <figcaption>Setting up my player components.</figcaption>
+            </figure>
+
+
+            <h2>4. Making the Camera Follow the Player</h2>
+
+            <p>
+                At this point, I could move my ball, but
+                the camera was not following it.
+                To fix this, I created another script called
+                CameraController.cs and attached it to my camera.
+            </p>
+
+            <pre><code>using UnityEngine;
+
+public class CameraController : MonoBehaviour
+{
+    public GameObject player;
+    private Vector3 offset;
+
+    void Start()
+    {
+        offset = transform.position
+                 - player.transform.position;
+    }
+
+    void LateUpdate()
+    {
+        transform.position =
+            player.transform.position + offset;
+    }
+}</code></pre>
+
+            <p>
+                First, I calculated the offset between
+                my camera and my player.
+                This is simply the difference between
+                their initial positions.
+            </p>
+
+            <p>
+                Then, I updated the camera position by adding
+                this offset to the current player position.
+                This way, the camera follows the ball while
+                keeping the same distance from it.
+            </p>
+
+            <p>
+                I used LateUpdate so that the camera position
+                is updated after the player's regular updates.
+            </p>
+
+
+            <h2>5. Creating the Walls</h2>
+
+            <p>
+                I noticed that my ball could fall off the ground.
+                To prevent this, I added four walls around
+                the platform using Cube GameObjects.
+            </p>
+
+            <p>
+                I changed their position and scale to make
+                them fit around the ground.
+                Their Box Colliders prevent the ball
+                from passing through them.
+            </p>
+
+            <p>
+                I also grouped the walls under an empty
+                GameObject to keep my Hierarchy organized.
+            </p>
+
+            <figure class="article-media">
+                <img src="../images/unity-walls.png"
+                     alt="Game walls">
+                <figcaption>Adding walls around the platform.</figcaption>
+            </figure>
+
+
+            <h2>6. Creating the Collectible Objects</h2>
+
+            <p>
+                Once my environment was ready, I started
+                creating the objects that the player
+                would collect.
+            </p>
+
+            <p>
+                I created a small cube, changed its rotation
+                and added a different material to make it
+                stand out from the rest of the scene.
+            </p>
+
+            <p>
+                I then turned this object into a Prefab.
+                This allowed me to reuse the same object
+                several times without recreating it.
+            </p>
+
+            <p>
+                I placed the collectibles around the platform
+                and grouped them under an empty GameObject
+                called PickUps.
+            </p>
+
+            <figure class="article-media">
+                <img src="../images/unity-pickups.png"
+                     alt="Collectible objects">
+                <figcaption>Adding collectibles to my scene.</figcaption>
+            </figure>
+
+
+            <h2>7. Rotating the Collectibles</h2>
+
+            <p>
+                I wanted my collectibles to rotate continuously
+                to make them more visible and make the game
+                a little more dynamic.
+            </p>
+
+            <p>
+                To do this, I created a script called Rotator.cs.
+            </p>
+
+            <pre><code>using UnityEngine;
+
+public class Rotator : MonoBehaviour
+{
+    void Update()
+    {
+        transform.Rotate(
+            new Vector3(15, 30, 45)
+            * Time.deltaTime
+        );
+    }
+}</code></pre>
+
+            <p>
+                I used transform.Rotate to rotate the object
+                around its three axes at different speeds.
+            </p>
+
+            <p>
+                I multiplied these values by Time.deltaTime
+                so that the rotation speed does not depend
+                on the frame rate.
+            </p>
+
+            <p>
+                I added this script to my collectible Prefab
+                so that all the collectibles rotate
+                automatically.
+            </p>
+
+
+            <h2>8. Collecting the Objects</h2>
+
+            <p>
+                The last step was to make the collectibles
+                disappear when the ball touches them.
+            </p>
+
+            <p>
+                First, I enabled the Is Trigger option in
+                the Box Collider of my collectibles.
+                This allows me to detect contact without
+                physically blocking the ball.
+            </p>
+
+            <p>
+                I also added a kinematic Rigidbody and created
+                a tag called PickUp to identify my collectibles.
+            </p>
+
+            <p>
+                Then, I added the following function to
+                my PlayerController script:
+            </p>
+
+            <pre><code>void OnTriggerEnter(Collider other)
+{
+    if (other.gameObject.CompareTag("PickUp"))
+    {
+        other.gameObject.SetActive(false);
+    }
+}</code></pre>
+
+            <p>
+                OnTriggerEnter is called when my player
+                enters a trigger collider.
+            </p>
+
+            <p>
+                I used CompareTag to check if the object
+                that my ball touched is a collectible.
+                If it has the PickUp tag, I deactivate it
+                using SetActive(false), which makes it disappear.
+            </p>
+
+            <p>
+                This way, my ball can move around the platform
+                and collect the different objects.
+            </p>
+
+
+            <h2>9. Final Result</h2>
+
+            <p>
+                Here is the final result of my mini-game!
+                I can move my ball using the keyboard,
+                collect the rotating objects and move around
+                the platform while the camera follows me.
             </p>
 
             <figure class="article-media">
@@ -67,35 +397,49 @@
                     <source src="../images/lab1.mp4"
                             type="video/mp4">
                 </video>
-                <figcaption>
-                    Gameplay demonstration of my first Unity game.
-                </figcaption>
+                <figcaption>My Roll-a-Ball gameplay.</figcaption>
             </figure>
 
-            <h2>What I learned</h2>
+
+            <h2>What I Learned</h2>
 
             <p>
-                Through this mini-project, I became more familiar
-                with the Unity interface, GameObjects, components,
-                physics and C# scripting.
-                This was a good introduction to Unity before
-                moving on to VR development.
+                Through this lab, I learned how to create
+                a 3D scene, work with GameObjects and Prefabs,
+                use physics components and add interactions
+                using C# scripts.
             </p>
 
             <p>
-                <strong>Reference:</strong>
+                I also learned the difference between Update,
+                FixedUpdate and LateUpdate, and when to use
+                each of them.
+            </p>
+
+            <p>
+                This mini-project helped me understand
+                how Unity works before starting to develop
+                more complex VR applications.
+            </p>
+
+
+            <h2>Reference</h2>
+
+            <p>
+                I followed the official Unity tutorial
+                for the implementation and the C# scripts:
                 <a href="https://learn.unity.com/project/roll-a-ball"
                    target="_blank" rel="noopener noreferrer">
-                    Official Unity Roll-a-Ball Tutorial
-                </a>
+                    Unity Learn - Roll-a-Ball Tutorial
+                </a>.
             </p>
 
         </article>
     </main>
 
     <footer>
-        IGD301 · Interaction, Graphics & Design · 2026–2027
+        IGD301 · Interaction, Graphics &amp; Design · 2026–2027
     </footer>
-</body>
 
+</body>
 </html>

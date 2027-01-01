@@ -376,8 +376,8 @@ a:focus-visible {
 .article-media video {
     display: block;
     width: 100%;
-    max-width: 320px;
-    max-height: 250px;
+    max-width: 600px;
+    height: auto;
     object-fit: contain;
     border-radius: 12px;
     margin: 0 auto;

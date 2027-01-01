@@ -401,6 +401,186 @@ public class Rotator : MonoBehaviour
             </figure>
 
 
+            <h2>10. Extending the Game: Mountain Coin Quest</h2>
+
+            <p>After completing the tutorial, I wanted to turn the simple Roll-a-Ball game into a larger exploration game. I kept the original movement, camera and collectible mechanics, but replaced the flat platform with a mountain environment. The player now has to explore the terrain, avoid enemies, collect at least 30 coins and reach a victory portal at the top of a mountain.</p>
+
+            <h2>11. Creating a Mountain Environment</h2>
+
+            <p>I duplicated my original scene to keep the tutorial version intact. I removed the flat ground and walls and imported a terrain asset pack. Using the Unity Terrain tools, I sculpted mountains and valleys with the Raise/Lower Terrain brush and painted the ground using different terrain textures.</p>
+
+            <figure class="article-media">
+                <img src="../images/mountain-terrain.png" alt="Creating and painting the mountain terrain in Unity.">
+                <figcaption>Creating and painting the mountain terrain in Unity.</figcaption>
+            </figure>
+
+            <p>Unlike the original flat platform, the height of the ground changes depending on the position. Placing objects manually was difficult, so I used Terrain.SampleHeight to obtain the ground height at a given position.</p>
+
+            <pre><code>Vector3 pos = transform.position;
+pos.y = terrain.SampleHeight(pos)
+        + terrain.transform.position.y + heightOffset;
+transform.position = pos;</code></pre>
+
+            <p>The height offset keeps the object slightly above the ground. I used this principle in my placement and spawning scripts.</p>
+
+            <h2>12. Procedural Coin Generation</h2>
+
+            <p>Since the terrain is much larger than my original platform, I did not want to place every coin manually. I created a CoinSpawner.cs script and attached it to an empty GameObject. I reused my rotating collectible prefab and exposed the number of coins, height offset and maximum slope in the Inspector.</p>
+
+            <pre><code>float x = Random.Range(0.05f, 0.95f);
+float z = Random.Range(0.05f, 0.95f);
+
+if (terrain.terrainData.GetSteepness(x, z) &gt; maxSlope)
+    continue;
+
+Vector3 pos = new Vector3(
+    origin.x + x * size.x, 0,
+    origin.z + z * size.z
+);
+pos.y = terrain.SampleHeight(pos) + origin.y + heightOffset;
+Instantiate(coinPrefab, pos, Quaternion.identity);</code></pre>
+
+            <p>I generate random normalized coordinates between 0.05 and 0.95 to avoid the terrain edges. I convert them into world coordinates using the terrain size and origin. Before spawning a coin, I check the slope to avoid placing it on very steep surfaces. I repeat the process until the requested number of coins is reached or the attempt limit is exceeded. This makes the distribution different each time the game starts.</p>
+
+            <figure class="article-media">
+                <img src="../images/coins.png" alt="Coins automatically distributed across the terrain.">
+                <figcaption>Coins automatically distributed across the terrain.</figcaption>
+            </figure>
+
+            <h2>13. Procedural Enemy Generation</h2>
+
+            <p>To make exploration more challenging, I created an enemy prefab with a red cube, a trigger collider and an Enemy tag. I then created a separate EnemySpawner.cs script using the same terrain sampling principle as the coin spawner. In addition to checking the slope, I check the horizontal distance from the initial player position.</p>
+
+            <pre><code>float distance = Vector2.Distance(
+    new Vector2(pos.x, pos.z),
+    new Vector2(player.position.x, player.position.z)
+);
+if (distance &lt; safeDistance)
+    continue;</code></pre>
+
+            <p>This prevents enemies from spawning too close to the player at the beginning of the game. The spawner is attached to a separate empty GameObject rather than to the enemy prefab, so each spawned enemy does not create more enemies.</p>
+
+            <h2>14. Enemy Behaviour: Patrol and Chase</h2>
+
+            <p>I wanted enemies to do more than remain stationary. I created EnemyController.cs with two states: Patrol and Chase. Each enemy starts with two patrol points, its initial position and a randomly selected nearby position. It moves back and forth between them until the player gets close enough.</p>
+
+            <pre><code>private enum State { Patrol, Chase }
+private State state = State.Patrol;
+
+float distance = Vector3.Distance(
+    transform.position, player.position
+);
+if (state == State.Patrol &amp;&amp; distance &lt; detectionRadius)
+    state = State.Chase;
+else if (state == State.Chase &amp;&amp; distance &gt; loseRadius)
+    state = State.Patrol;</code></pre>
+
+            <p>I use two different distance thresholds so that the enemy does not constantly switch between states when the player is near the detection boundary. In the chase state, the enemy moves towards the player at a higher speed. Otherwise, it moves towards its current patrol point.</p>
+
+            <pre><code>if (state == State.Chase &amp;&amp; player != null)
+    MoveTowards(player.position, chaseSpeed);
+else
+    MoveTowards(target, speed);</code></pre>
+
+            <p>The movement function uses Vector3.MoveTowards and Time.deltaTime. I update the vertical position using the terrain height and clamp the horizontal position to the terrain boundaries. This allows enemies to follow the relief instead of floating above the ground. The approach is simple distance-based pursuit, without obstacle avoidance or pathfinding.</p>
+
+            <figure class="article-media">
+                <video autoplay muted loop playsinline controls>
+                    <source src="../images/ennemy.mp4" type="video/mp4">
+                </video>
+                <figcaption>Automatically generated enemies, patrol behaviour and pursuit of the player.</figcaption>
+            </figure>
+
+            <h2>15. Player Respawn</h2>
+
+            <p>I added a Respawn.cs script to the player. The player returns to the initial position after touching an enemy or falling below the terrain. I store the initial position at the beginning of the game and calculate a fall limit relative to the terrain height.</p>
+
+            <pre><code>void OnTriggerEnter(Collider other)
+{
+    if (other.CompareTag(&quot;Enemy&quot;))
+        ResetPlayer();
+}
+
+void ResetPlayer()
+{
+    rb.linearVelocity = Vector3.zero;
+    rb.angularVelocity = Vector3.zero;
+    rb.position = startPosition;
+    rb.rotation = Quaternion.identity;
+}</code></pre>
+
+            <p>Resetting both linear and angular velocity is important because otherwise the ball could keep moving or rotating after being teleported. I keep the collected coins when the player respawns, so a mistake does not erase all the progress.</p>
+
+            <h2>16. Victory Portal</h2>
+
+            <p>I placed a 3D portal at the top of a mountain to give the player a clear final objective. Instead of winning automatically after collecting 12 objects, the player now needs at least 30 coins and must physically reach the portal. I removed the old victory condition from PlayerController.cs and added a public function to access the coin count.</p>
+
+            <pre><code>public int GetCoinCount()
+{
+    return count;
+}</code></pre>
+
+            <p>I added a Box Collider with Is Trigger enabled to the portal and created VictoryPortal.cs. The script checks the coin count to determine whether the portal is unlocked and displays a message when the required number is reached.</p>
+
+            <pre><code>if (!unlocked &amp;&amp; player.GetCoinCount() &gt;= requiredCoins)
+{
+    unlocked = true;
+    if (portalEffect != null)
+        portalEffect.SetActive(true);
+    messageText.text = &quot;Portal unlocked! Reach the summit!&quot;;
+}</code></pre>
+
+            <p>When the player enters the portal, the script checks the coin count again. If the player has enough coins, it displays a victory message and pauses the game. Otherwise, it tells the player how many coins are still needed.</p>
+
+            <pre><code>if (player.GetCoinCount() &gt;= requiredCoins)
+{
+    won = true;
+    messageText.text = &quot;YOU WIN!&quot;;
+    Time.timeScale = 0f;
+}</code></pre>
+
+            <figure class="article-media">
+                <img src="../images/victory-portal.png" alt="The victory portal at the top of the mountain.">
+                <figcaption>The victory portal at the top of the mountain.</figcaption>
+            </figure>
+
+            <h2>17. Navigation Assistance</h2>
+
+            <p>While exploring the new environment, I realized that finding the portal was difficult because the terrain was so large. I therefore added a navigation indicator to the Canvas using TextMeshPro. My first version used a rotating triangle, but its direction was not clear enough. I replaced it with a more recognizable arrow and kept a distance indicator below it.</p>
+
+            <pre><code>Vector3 direction = portal.position - player.position;
+direction.y = 0;
+
+Vector3 forward = mainCamera.forward;
+forward.y = 0;
+forward.Normalize();
+
+float angle = Vector3.SignedAngle(
+    forward, direction, Vector3.up
+);
+arrow.localRotation = Quaternion.Euler(0, 0, 90 - angle);</code></pre>
+
+            <p>I project the direction to the portal and the camera forward direction onto the horizontal plane. I calculate the signed angle between them and use it to rotate the arrow. The 90-degree offset accounts for the original right-pointing arrow character. I also display the distance to the portal using Vector3.Distance.</p>
+
+            <pre><code>float distance = Vector3.Distance(
+    player.position, portal.position
+);
+distanceText.text = &quot;Portal: &quot;
+    + Mathf.RoundToInt(distance) + &quot; m&quot;;</code></pre>
+
+            <p>This improvement addresses a spatial orientation problem that appeared during development. The indicator shows the direct direction and distance to the destination, but it does not calculate a route around mountains or obstacles.</p>
+
+            <h2>18. Final Gameplay</h2>
+
+            <p>The extended game combines physics-based movement, a mountain environment, procedural object placement, enemy behaviour and a final navigation objective. The player explores the terrain, collects coins, avoids enemies and tries to reach the unlocked portal.</p>
+
+            <figure class="article-media">
+                <video controls playsinline preload="metadata">
+                    <source src="../images/mountain-gameplay.mp4" type="video/mp4">
+                </video>
+                <figcaption>Gameplay of Mountain Coin Quest.</figcaption>
+            </figure>
+
             <h2>What I Learned</h2>
 
             <p>
@@ -422,6 +602,14 @@ public class Rotator : MonoBehaviour
                 more complex VR applications.
             </p>
 
+
+            <p>
+                By extending the tutorial, I also learned how to generate objects
+                procedurally, sample terrain heights, implement simple enemy states
+                and connect different scripts. The navigation indicator helped me
+                understand how interface design can support spatial orientation
+                in a large 3D environment.
+            </p>
 
             <h2>Reference</h2>
 

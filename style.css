@@ -383,8 +383,8 @@ a:focus-visible {
     margin: 0 auto;
 }
 .assignment-img {
-    width: 100%;
-    max-width: 250px;
+    width: auto;
+    max-width: 350px;
     height: auto;
     border-radius: 12px;
     display: block;
